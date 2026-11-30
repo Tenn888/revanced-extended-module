@@ -4,6 +4,11 @@
       "version": "4.4.0-dev.9",
       "asset": "patches-4.4.0-dev.9.mpp",
       "releases": "https://github.com/anddea/revanced-patches/releases"
+    },
+    "Reseam/patches@latest": {
+      "version": "1.7.1",
+      "asset": "reseam-patches-1.7.1.reseam",
+      "releases": "https://github.com/Reseam/patches/releases"
     }
   },
   "cli": {
@@ -11,6 +16,11 @@
       "version": "2.4.0-dev.2",
       "asset": "morphe-desktop-2.4.0-dev.2-all.jar",
       "releases": "https://github.com/MorpheApp/morphe-cli/releases"
+    },
+    "Reseam/reseam@latest": {
+      "version": "1.2.1",
+      "asset": "reseam-1.2.1-linux-x64",
+      "releases": "https://github.com/Reseam/reseam/releases"
     }
   }
 }
