@@ -30,6 +30,14 @@ jobs:
           fetch-depth: 0
           submodules: true
 
+      - name: Get previous build log
+        run: |
+          if git show origin/update:build.md > "$RUNNER_TEMP/previous-build.md" 2>/dev/null; then
+            :
+          else
+            : > "$RUNNER_TEMP/previous-build.md"
+          fi
+
       - name: Update config
         if: ${{ inputs.from_ci }}
         run: |
@@ -55,6 +63,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: $GITHUB_REPOSITORY
           NEXT_VER_CODE: ${{ steps.next_ver_code.outputs.NEXT_VER_CODE }}
+          PREVIOUS_BUILD_LOG: ${{ runner.temp }}/previous-build.md
 
       - name: Get output
         id: get_output

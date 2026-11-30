@@ -41,6 +41,18 @@ if [ "${2-}" = "--config-update" ]; then
 	exit 0
 fi
 
+: >"${TEMP_DIR}/failed-patch-sources"
+if [ -z "${PREVIOUS_BUILD_LOG-}" ]; then
+	PREVIOUS_BUILD_LOG="${TEMP_DIR}/previous-build.md"
+	if [ -f build.md ]; then
+		cp -f build.md "$PREVIOUS_BUILD_LOG"
+	else
+		: >"$PREVIOUS_BUILD_LOG"
+	fi
+elif [ ! -f "$PREVIOUS_BUILD_LOG" ]; then
+	: >"$PREVIOUS_BUILD_LOG"
+fi
+
 : >build.md
 ENABLE_MODULE_UPDATE=$(toml_get "$main_config_t" enable-module-update) || ENABLE_MODULE_UPDATE=true
 if [ "$ENABLE_MODULE_UPDATE" = true ] && [ -z "${GITHUB_REPOSITORY-}" ]; then
@@ -59,6 +71,8 @@ gh_dl "${MODULE_TEMPLATE_DIR}/bin/x64/cmpr" "https://github.com/j-hc/cmpr/releas
 
 idx=0
 BUILD_METADATA='{"patches":{},"cli":{}}'
+HAS_RESEAM=false
+HAS_RVX=false
 for table_name in $(toml_get_table_names); do
 	if [ -z "$table_name" ]; then continue; fi
 	t=$(toml_get_table "$table_name")
@@ -71,17 +85,49 @@ for table_name in $(toml_get_table_names); do
 	fi
 
 	declare -A app_args=()
-	patches_src=$(toml_get "$t" patches-source) || patches_src=$DEF_PATCHES_SRC
-	patches_ver=$(toml_get "$t" patches-version) || patches_ver=$DEF_PATCHES_VER
-	cli_src=$(toml_get "$t" cli-source) || cli_src=$DEF_CLI_SRC
-	cli_ver=$(toml_get "$t" cli-version) || cli_ver=$DEF_CLI_VER
-
-	if ! PREBUILTS="$(get_prebuilts "$cli_src" "$cli_ver" "$patches_src" "$patches_ver")"; then
-		epr "Could not get prebuilts"
+	patcher=$(toml_get "$t" patcher) || patcher=revanced
+	reseam_index_url=""
+	if ! isoneof "$patcher" revanced reseam; then
+		abort "ERROR: patcher '${patcher}' is not valid for '${table_name}': use 'revanced' or 'reseam'"
+	fi
+	patches_src=$(toml_get "$t" patches-source) || {
+		if [ "$patcher" = reseam ]; then patches_src="Reseam/patches"; else patches_src=$DEF_PATCHES_SRC; fi
+	}
+	if ! patches_ver=$(toml_get "$t" patches-version); then
+		if [ "$patcher" = reseam ]; then patches_ver=latest; else patches_ver=$DEF_PATCHES_VER; fi
+	fi
+	prebuilts_fn=get_prebuilts
+	prebuilts_error="Could not get prebuilts"
+	if [ "$patcher" = reseam ]; then
+		HAS_RESEAM=true
+		cli_src=$(toml_get "$t" reseam-cli-source) || cli_src="Reseam/reseam"
+		cli_ver=$(toml_get "$t" reseam-cli-version) || cli_ver="latest"
+		prebuilts_fn=get_reseam_prebuilts
+		prebuilts_error="Could not get Reseam CLI and bundle"
+		reseam_index_url=$(toml_get "$t" reseam-index-url) || reseam_index_url="https://api.reseam.app/patches.json"
+		[[ "$reseam_index_url" == https://* ]] || abort --silent
+		jq -e '(.["reseam-args"] // []) | (type == "array" and all(.[]; type == "string"))' <<<"$t" >/dev/null ||
+			abort --silent
+		[ -z "$(toml_get "$t" patcher-args || :)" ] ||
+			abort --silent
+		jq -e 'any((.["reseam-args"] // [])[]; startswith("--bundle") or startswith("--trust") or startswith("--output") or startswith("--keystore") or startswith("--key") or startswith("--cert") or startswith("--abi"))' <<<"$t" >/dev/null &&
+			abort --silent
+	else
+		HAS_RVX=true
+		cli_src=$(toml_get "$t" cli-source) || cli_src=$DEF_CLI_SRC
+		cli_ver=$(toml_get "$t" cli-version) || cli_ver=$DEF_CLI_VER
+	fi
+	if ! PREBUILTS="$("$prebuilts_fn" "$cli_src" "$cli_ver" "$patches_src" "$patches_ver")"; then
+		epr "$prebuilts_error"
 		log_failed_build "$table_name" "$patches_src" "$patches_ver"
 		continue
 	fi
-	read -r patches_jar patches_tag cli_jar cli_tag <<<"$PREBUILTS"
+	if [ "$patcher" = reseam ]; then
+		read -r cli_jar cli_tag patches_jar patches_tag <<<"$PREBUILTS"
+	else
+		read -r patches_jar patches_tag cli_jar cli_tag <<<"$PREBUILTS"
+	fi
+
 	patches_key="${patches_src}@${patches_ver}"
 	cli_key="${cli_src}@${cli_ver}"
 	BUILD_METADATA=$(jq \
@@ -100,8 +146,13 @@ for table_name in $(toml_get_table_names); do
 	app_args[ptjar]=$patches_jar
 	app_args[patches_src]=$patches_src
 	app_args[patches_ver]=$patches_ver
-	app_args[rv_brand]=$(toml_get "$t" rv-brand) || app_args[rv_brand]=$DEF_RV_BRAND
-	app_args[enable_update_checks]=$(toml_get "$t" enable-update-checks) && vtf "${app_args[enable_update_checks]}" "enable-update-checks" || app_args[enable_update_checks]="false"
+	app_args[patches_tag]=$patches_tag
+	app_args[patcher]=$patcher
+	app_args[reseam_index_url]=${reseam_index_url-}
+	app_args[reseam_args]=$(jq -c '.["reseam-args"] // []' <<<"$t")
+	app_args[rv_brand]=$(toml_get "$t" rv-brand) || {
+		if [ "$patcher" = reseam ]; then app_args[rv_brand]=Reseam; else app_args[rv_brand]=$DEF_RV_BRAND; fi
+	}
 
 	app_args[excluded_patches]=$(toml_get "$t" excluded-patches) || app_args[excluded_patches]=""
 	if [ -n "${app_args[excluded_patches]}" ] && [[ ${app_args[excluded_patches]} != *'"'* ]]; then abort "patch names inside excluded-patches must be quoted"; fi
@@ -172,15 +223,36 @@ for table_name in $(toml_get_table_names); do
 	fi
 done
 wait
+if [ -s "${TEMP_DIR}/failed-patch-sources" ]; then
+	while IFS= read -r failed_patch_key; do
+		BUILD_METADATA=$(jq --arg key "$failed_patch_key" 'del(.patches[$key])' <<<"$BUILD_METADATA")
+	done < <(sort -u "${TEMP_DIR}/failed-patch-sources")
+fi
+rm -f "${TEMP_DIR}/failed-patch-sources"
 format_build_log
 _clean_tmp
 if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
 printf '%s\n' "$BUILD_METADATA" >build-meta.json
 
-log "\nInstall [Microg](https://github.com/MorpheApp/MicroG-RE/releases) for Non-Root YouTube and YT Music APKs"
+if [ "$HAS_RVX" = true ]; then
+	log "\nInstall [Microg RE](https://github.com/MorpheApp/MicroG-RE/releases) for Non-Root YouTube and YT Music APKs with RVX patches"
+fi
+if [ "$HAS_RESEAM" = true ]; then
+	log "Install [MicroG](https://github.com/Reseam/gmscore/releases) for Non-Root YouTube and YT Music APKs with Reseam patches"
+fi
 log "Install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) to detach YouTube and YT Music modules from Play Store"
-log "\nPatches: [RVX](https://github.com/anddea/revanced-patches)"
-log "CLI: [Morphe](https://github.com/MorpheApp/morphe-desktop)"
+if [ "$HAS_RVX" = true ]; then
+	log "Patches: [RVX](https://github.com/anddea/revanced-patches)"
+fi
+if [ "$HAS_RESEAM" = true ]; then
+	log "Patches: [Reseam](https://github.com/Reseam/patches)"
+fi
+if [ "$HAS_RVX" = true ]; then
+	log "CLI: [Morphe](https://github.com/MorpheApp/morphe-desktop)"
+fi
+if [ "$HAS_RESEAM" = true ]; then
+	log "CLI: [Reseam](https://github.com/Reseam/reseam)"
+fi
 log "\n[revanced-extended-module](https://github.com/Tenn888/revanced-extended-module)\n"
 
 SKIPPED=$(cat "$TEMP_DIR"/skipped 2>/dev/null || :)
@@ -189,4 +261,5 @@ if [ -n "$SKIPPED" ]; then
 	log "$SKIPPED"
 fi
 
+merge_build_log
 pr "Done"

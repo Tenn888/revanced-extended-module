@@ -51,9 +51,6 @@ included-patches = "'Some Patch'"                          # whitespace seperate
 include-stock = "merged"                                   # 'merged', 'split' or 'disable'. default: merged
 exclusive-patches = false                                  # exclude all patches by default. default: false
 
-# enables in-app update check for `apk` build-mode. default: false
-enable-update-checks = true
-
 apkmirror-dlurl = "https://www.apkmirror.com/apk/inc/app"
 # direct download url. the url must point to an apk file with name format shown in this example
 direct-dlurl = "https://website/com.google.android.youtube-20.40.45-all.apk"
