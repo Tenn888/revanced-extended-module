@@ -815,13 +815,10 @@ build_rv_impl() {
 			patch_name=${patch_name%\"}
 			[ -n "$patch_name" ] && p_patcher_args+=("$patch_flag" "$patch_name")
 		done < <(list_args "${args[${patch_type}_patches]}")
-	done
-	[ "${args[exclusive_patches]}" = true ] && p_patcher_args+=(--preset none)
-	while IFS= read -r custom_arg; do
-		p_patcher_args+=("$custom_arg")
-	done < <(jq -r '.[]' <<<"${args[reseam_args]}")
+		done
+		[ "${args[exclusive_patches]}" = true ] && p_patcher_args+=(--preset none)
 
-	local tried_dl=()
+		local tried_dl=()
 	if [ "${args[pkg_name]}" ]; then
 		pkg_name="${args[pkg_name]}"
 	else
@@ -941,6 +938,9 @@ build_rv_impl() {
 
 		if [ "$build_mode" = "apk" ]; then
 			patcher_args+=(--enable "GmsCore support")
+			while IFS= read -r custom_arg; do
+				patcher_args+=("$custom_arg")
+			done < <(jq -r '.[]' <<<"${args[reseam_args]}")
 		elif [ "$build_mode" = "module" ]; then
 			patcher_args+=(--disable "GmsCore support")
 		else
