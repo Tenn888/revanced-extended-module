@@ -82,145 +82,59 @@ java() {
 	fi
 }
 
-get_prebuilts() {
-	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4
-	pr "Getting prebuilts (${patches_src%/*})" >&2
-	local cl_dir=${patches_src%/*}
-	cl_dir=${TEMP_DIR}/${cl_dir,,}-rv
-	[ -d "$cl_dir" ] || mkdir "$cl_dir"
-
-	for src_ver in "Patches $patches_src $patches_ver" "CLI $cli_src $cli_ver"; do
-		set -- $src_ver
-		local tag=$1 src=$2 ver=${3-}
-
-		local dir=${src%/*}
-		dir=${TEMP_DIR}/${dir,,}-rv
-		[ -d "$dir" ] || mkdir "$dir"
-
-		local rv_rel="https://api.github.com/repos/${src}/releases" name_ver
-		if [ "$ver" = "dev" ]; then
-			local resp
-			resp=$(gh_req "$rv_rel" -) || return 1
-			ver=$(jq -e -r '.[] | .tag_name' <<<"$resp" | get_highest_ver) || return 1
-		fi
-		if [ "$ver" = "latest" ]; then
-			rv_rel+="/latest"
-			name_ver="*"
-		else
-			rv_rel+="/tags/${ver}"
-			name_ver="$ver"
-		fi
-
-		local file
-		if [ "$tag" = "CLI" ]; then
-			file=$(find "$dir" -maxdepth 1 -name "*cli-${name_ver#v}*.jar" -o -name "*desktop-${name_ver#v}*.jar" -type f 2>/dev/null)
-			local grab_cl="false"
-		elif [ "$tag" = "Patches" ]; then
-			file=$(find "$dir" -maxdepth 1 -name "*patches-${name_ver#v}.*" -type f 2>/dev/null)
-			local grab_cl="true"
-		else abort unreachable; fi
-
-		local url tag_name matches
-		if [ "$ver" = "latest" ]; then
-			file=$(grep -v '/[^/]*dev[^/]*$' <<<"$file" | head -1)
-		else
-			file=$(grep "/[^/]*${ver#v}[^/]*\$" <<<"$file" | head -1)
-		fi
-		if [ -z "$file" ]; then
-			local resp asset name
-			resp=$(gh_req "$rv_rel" -) || return 1
-			tag_name=$(jq -r '.tag_name' <<<"$resp") || return 1
-			matches=$(jq -e '.assets | map(select(.name | (endswith("asc") or endswith("json")) | not))' <<<"$resp") || return 1
-			if [ "$(jq 'length' <<<"$matches")" -gt 1 ]; then
-				local matches_new
-				matches_new=$(jq -e -r 'map(select(.name | contains("-dev") | not))' <<<"$matches")
-				if [ "$(jq 'length' <<<"$matches_new")" -eq 1 ]; then
-					matches=$matches_new
-				fi
-			fi
-			if [ "$(jq 'length' <<<"$matches")" -eq 0 ]; then
-				epr "No asset was found"
-				return 1
-			elif [ "$(jq 'length' <<<"$matches")" -ne 1 ]; then
-				wpr "More than 1 asset was found for this release. Falling back to the first one found..."
-			fi
-			asset=$(jq -r ".[0]" <<<"$matches")
-			url=$(jq -r .url <<<"$asset")
-			name=$(jq -r .name <<<"$asset")
-			if [ "$tag" = "Patches" ]; then
-				local name_ext="${name##*.}"
-				name="patches-${tag_name#v}.${name_ext}"
-			fi
-
-			file="${dir}/${name}"
-			gh_dl "$file" "$url" >&2 || return 1
-		else
-			local grab_cl="false"
-			name=$(basename "$file")
-			if [ "$tag" = "Patches" ]; then
-				tag_name=$(cut -d'-' -f2- <<<"$name")
-				tag_name=v${tag_name%.*}
-			else
-				tag_name=${name#*-desktop-}
-				tag_name=${tag_name#*-cli-}
-				tag_name=${tag_name%-all.jar}
-			fi
-		fi
-		tag_name=${tag_name#v}
-
-		printf '%s %s ' "$file" "$tag_name"
-
-		if [ "$tag" = "Patches" ]; then
-			if [ "$REMOVE_RV_INTEGRATIONS_CHECKS" = "true" ]; then
-				local extensions_ext
-				extensions_ext=$(unzip -l "${file}" "extensions/shared.*" | grep -o "shared\..*") extensions_ext="${extensions_ext#*.}"
-				(
-					mkdir -p "${file}-zip" || return 1
-					unzip -qo "${file}" -d "${file}-zip" || return 1
-					java -cp "${BIN_DIR}/paccer.jar:${BIN_DIR}/dexlib2.jar" com.jhc.Main "${file}-zip/extensions/shared.${extensions_ext}" "${file}-zip/extensions/shared-patched.${extensions_ext}" || return 1
-					mv -f "${file}-zip/extensions/shared-patched.${extensions_ext}" "${file}-zip/extensions/shared.${extensions_ext}" || return 1
-					rm "${file}" || return 1
-					cd "${file}-zip" || abort
-					zip -0rq "${CWD}/${file}" . || return 1
-				) >&2
-				rm -r "${file}-zip" || :
-			fi
-		fi
-	done
-	echo
-}
-
 get_reseam_prebuilts() {
-	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4
+	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4 configured_index_url=${5-}
 	local cli_release_url="https://api.github.com/repos/${cli_src}/releases"
 	local patches_release_url="https://api.github.com/repos/${patches_src}/releases"
-	local cli_release patches_release cli_tag patches_tag cli_asset patches_asset
-	local cli_dir="${TEMP_DIR}/reseam-cli" patches_dir="${TEMP_DIR}/reseam-patches"
+	local cli_release patches_release cli_tag patches_tag cli_asset patches_asset patches_index_url
+	local cli_dir="${TEMP_DIR}/reseam-cli-${cli_src//\//-}"
+	local patches_dir="${TEMP_DIR}/reseam-patches-${patches_src//\//-}"
 
 	if [ "$OS" != "GNU/Linux" ] || [ "$(uname -m)" != "x86_64" ]; then
 		epr "Reseam builds currently require Linux x86_64 and Java 17 or newer."
 		return 1
 	fi
-	if [ "$cli_ver" = "dev" ] || [ "$patches_ver" = "dev" ]; then
-		epr "Reseam releases support 'latest' or an explicit release version, not 'dev'."
-		return 1
-	fi
-
 	mkdir -p "$cli_dir" "$patches_dir"
 	local cli_release_path=latest patches_release_path=latest
-	[ "$cli_ver" = latest ] || cli_release_path="tags/v${cli_ver#v}"
-	[ "$patches_ver" = latest ] || patches_release_path="tags/v${patches_ver#v}"
-	cli_release=$(gh_req "${cli_release_url}/${cli_release_path}" -) || return 1
-	patches_release=$(gh_req "${patches_release_url}/${patches_release_path}" -) || return 1
+	if [ "$cli_ver" = "dev" ]; then
+		cli_release=$(gh_req "$cli_release_url" - | jq -e '.[0]') || return 1
+	else
+		[ "$cli_ver" = latest ] || cli_release_path="tags/v${cli_ver#v}"
+		cli_release=$(gh_req "${cli_release_url}/${cli_release_path}" -) || return 1
+	fi
+	if [ "$patches_ver" = "dev" ]; then
+		patches_release=$(gh_req "$patches_release_url" - | jq -e '.[0]') || return 1
+	else
+		[ "$patches_ver" = latest ] || patches_release_path="tags/v${patches_ver#v}"
+		patches_release=$(gh_req "${patches_release_url}/${patches_release_path}" -) || return 1
+	fi
 
 	cli_tag=$(jq -e -r '.tag_name | strings | ltrimstr("v")' <<<"$cli_release") || return 1
 	patches_tag=$(jq -e -r '.tag_name | strings | ltrimstr("v")' <<<"$patches_release") || return 1
 	cli_asset=$(jq -e -r '[.assets[] | select(.name == "reseam-linux-x64")] | if length == 1 then .[0].browser_download_url else error("Expected one reseam-linux-x64 release asset") end' <<<"$cli_release") || return 1
-	patches_asset=$(jq -e -r '[.assets[] | select(.name == "reseam-patches.reseam")] | if length == 1 then .[0].browser_download_url else error("Expected one reseam-patches.reseam release asset") end' <<<"$patches_release") || return 1
+	patches_asset=$(jq -e -r '[.assets[] | select(.name | endswith(".reseam"))] | if length == 1 then .[0].browser_download_url else error("Expected one .reseam release asset") end' <<<"$patches_release") || return 1
+	if [ -n "$configured_index_url" ]; then
+		patches_index_url=$configured_index_url
+	else
+		patches_index_url=$(jq -r '[.assets[] | select(.name == "patches.json")] | if length == 1 then .[0].browser_download_url else empty end' <<<"$patches_release") || return 1
+		if [ -z "$patches_index_url" ]; then
+			if [ "$patches_src" = "Reseam/patches" ]; then
+				patches_index_url="https://api.reseam.app/patches.json"
+			else
+				epr "The Reseam patches release must include patches.json or configure reseam-index-url."
+				return 1
+			fi
+		fi
+	fi
+	[[ "$patches_index_url" == https://* ]] || {
+		epr "reseam-index-url must use HTTPS."
+		return 1
+	}
 
-	local cli_file="${cli_dir}/reseam-${cli_tag}-linux-x64" patches_file="${patches_dir}/reseam-patches-${patches_tag}.reseam"
+	local cli_file="${cli_dir}/reseam-${cli_tag}-linux-x64"
+	local patches_file="${patches_dir}/${patches_src##*/}-${patches_tag}.reseam"
 	gh_dl "$cli_file" "$cli_asset" >&2 && chmod +x "$cli_file" && gh_dl "$patches_file" "$patches_asset" >&2 || return 1
-	printf '%s %s %s %s\n' "$cli_file" "$cli_tag" "$patches_file" "$patches_tag"
+	printf '%s %s %s %s %s\n' "$cli_file" "$cli_tag" "$patches_file" "$patches_tag" "$patches_index_url"
 }
 
 set_prebuilts() {
@@ -229,7 +143,6 @@ set_prebuilts() {
 	arch=$(uname -m)
 	if [ "$arch" = aarch64 ]; then arch=arm64; elif [ "${arch:0:5}" = "armv7" ]; then arch=arm; fi
 	HTMLQ="${BIN_DIR}/htmlq/htmlq-${arch}"
-	AAPT2="${BIN_DIR}/aapt2/aapt2-${arch}"
 	TOML="${BIN_DIR}/toml/tq-${arch}"
 }
 
@@ -253,10 +166,27 @@ reseam_supported_version() {
 		fi
 		source=""
 	done
-	[ -n "$source" ] || return 1
-	grep -E 'CompatiblePackage[[:space:]]*=' <<<"$source" |
-		grep -oE '"[0-9]+(\.[0-9]+){2,3}"' |
-		tr -d '"' | sort -V | tail -1
+	if [ -n "$source" ]; then
+		grep -E 'CompatiblePackage[[:space:]]*=' <<<"$source" |
+			grep -oE '"[0-9]+(\.[0-9]+){2,3}"' |
+			tr -d '"' | sort -V | tail -1
+		return
+	fi
+
+	local release index_url index
+	release=$(gh_req "https://api.github.com/repos/${patches_src}/releases/tags/v${tag#v}" -) || return 1
+	index_url=$(jq -e -r '[.assets[] | select(.name == "patches.json")] | if length == 1 then .[0].browser_download_url else empty end' <<<"$release") || return 1
+	[ -n "$index_url" ] || return 1
+	index=$(req "$index_url" -) || return 1
+	jq -r --arg tag "${tag#v}" --arg pkg "$pkg_name" '
+		.releases[]
+		| select((.version | ltrimstr("v")) == $tag)
+		| .patches[]?
+		| .compatibility.packages[]?
+		| select(.package == $pkg)
+		| .versions[]?
+		| select(test("^[0-9]+(\\.[0-9]+){2,3}$"))
+	' <<<"$index" | sort -V | tail -1
 }
 
 config_update() {
@@ -272,13 +202,10 @@ config_update() {
 		t=$(toml_get_table "$table_name")
 		enabled=$(toml_get "$t" enabled) || enabled=true
 		if [ "$enabled" = "false" ]; then continue; fi
-		if ! PATCHER=$(toml_get "$t" patcher); then PATCHER=revanced; fi
-		if ! PATCHES_SRC=$(toml_get "$t" patches-source); then
-			if [ "$PATCHER" = reseam ]; then PATCHES_SRC="Reseam/patches"; else PATCHES_SRC=$DEF_PATCHES_SRC; fi
-		fi
-		if ! PATCHES_VER=$(toml_get "$t" patches-version); then
-			if [ "$PATCHER" = reseam ]; then PATCHES_VER=latest; else PATCHES_VER=$DEF_PATCHES_VER; fi
-		fi
+		PATCHER=$(toml_get "$t" patcher) || PATCHER=reseam
+		[ "$PATCHER" = reseam ] || abort "config_update error: only the Reseam patcher is supported"
+		PATCHES_SRC=$(toml_get "$t" patches-source) || PATCHES_SRC=$DEF_PATCHES_SRC
+		PATCHES_VER=$(toml_get "$t" patches-version) || PATCHES_VER=$DEF_PATCHES_VER
 		local source_key="$PATCHES_SRC/$PATCHES_VER" tag_name="" release_tag=""
 		if [[ -v sources["$source_key"] ]]; then
 			if [ "${sources["$source_key"]}" = 1 ]; then
@@ -304,11 +231,7 @@ config_update() {
 			tag_name=$(jq -e -r '.tag_name' <<<"$last_patches") || abort "config_update error: No tag name"
 			release_tag=$tag_name
 			release_tags["$source_key"]=$release_tag
-			if [ "$PATCHER" = reseam ]; then
-				last_patches=$(jq -e -r '[.assets[] | select(.name == "reseam-patches.reseam") | .name] | .[]' <<<"$last_patches") || continue
-			elif ! last_patches=$(jq -e -r '[.assets[] | select(.name | (endswith("asc") or endswith("json")) | not) | .name] | .[]' <<<"$last_patches"); then
-				abort "config_update error: no patch assets found"
-			fi
+			last_patches=$(jq -e -r '[.assets[] | select(.name | endswith(".reseam")) | .name] | if length == 1 then .[0] else empty end' <<<"$last_patches") || continue
 			if [ "$last_patches" ]; then
 				tag_name=${tag_name#v}
 				if [ "$previous_version" != "$tag_name" ]; then
@@ -318,7 +241,7 @@ config_update() {
 				fi
 			fi
 		fi
-		if [ "$PATCHER" = reseam ]; then
+		if [ "$(toml_get "$t" version || :)" = auto ]; then
 			local pkg_name current_version supported_version version_key
 			pkg_name=$(toml_get "$t" pkg-name) || pkg_name=""
 			if [[ "$pkg_name" = com.google.android.youtube || "$pkg_name" = com.google.android.apps.youtube.music ]]; then
@@ -476,10 +399,7 @@ merge_build_log() {
 			return line
 		}
 		function set_footer(line) {
-			if (line ~ /^Install \[/ && line ~ /MorpheApp\/MicroG-RE/) {
-				sub(/^Install \[Microg\]/, "Install [Microg RE]", line)
-				footer["rvx-microg"] = line
-			} else if (line ~ /^Install \[/ && line ~ /Reseam\/gmscore/) {
+			if (line ~ /^Install \[/ && line ~ /Reseam\/gmscore/) {
 				footer["reseam-microg"] = line
 			} else if (line ~ /^Install \[zygisk-detach\]/) {
 				footer["zygisk-detach"] = line
@@ -487,8 +407,6 @@ merge_build_log() {
 				footer["rvx-patches"] = line
 			} else if (line ~ /^Patches: \[Reseam\]/) {
 				footer["reseam-patches"] = line
-			} else if (line ~ /^CLI: \[Morphe\]/) {
-				footer["morphe-cli"] = line
 			} else if (line ~ /^CLI: \[Reseam\]/) {
 				footer["reseam-cli"] = line
 			} else if (line ~ /^\[revanced-extended-module\]/) {
@@ -525,18 +443,16 @@ merge_build_log() {
 				printed_profiles = 1
 			}
 
-			order[1] = "rvx-microg"
-			order[2] = "reseam-microg"
-			order[3] = "zygisk-detach"
-			order[4] = "rvx-patches"
-			order[5] = "reseam-patches"
-			order[6] = "morphe-cli"
-			order[7] = "reseam-cli"
-			order[8] = "module-repository"
-			for (i = 1; i <= 8; i++) {
+			order[1] = "reseam-microg"
+			order[2] = "zygisk-detach"
+			order[3] = "rvx-patches"
+			order[4] = "reseam-patches"
+			order[5] = "reseam-cli"
+			order[6] = "module-repository"
+			for (i = 1; i <= 6; i++) {
 				if (!(order[i] in footer)) continue
-				if (i <= 3) current_footer_section = "install"
-				else if (i <= 7) current_footer_section = "references"
+				if (i <= 2) current_footer_section = "install"
+				else if (i <= 5) current_footer_section = "references"
 				else current_footer_section = "module"
 				if (printed_footer && previous_footer_section != current_footer_section) print ""
 				if (!printed_footer && printed_profiles) print ""
@@ -570,80 +486,6 @@ semver_validate() {
 	local ac="${a//[.0-9]/}"
 	[ ${#ac} = 0 ]
 }
-get_patch_last_supported_ver() {
-	local list_patches=$1 pkg_name=$2 inc_sel=$3 is_experimental=$4
-	# _exc_sel=$4 _exclusive=$5
-	local op
-	if [ "$inc_sel" ]; then
-		if ! op=$(awk '{$1=$1}1' <<<"$list_patches"); then
-			epr "list-patches: '$op'"
-			return 1
-		fi
-		local ver vers="" NL=$'\n'
-		while IFS= read -r line; do
-			line="${line:1:${#line}-2}"
-			ver=$(sed -n "/^Name: $line\$/,/^\$/p" <<<"$op" | sed -n "/^Compatible versions:\$/,/^\$/p" | tail -n +2)
-			vers=${ver}${NL}
-		done <<<"$(list_args "$inc_sel")"
-		vers=$(awk '{$1=$1}1' <<<"$vers")
-		if [ "$vers" ]; then
-			get_highest_ver <<<"$vers"
-			return
-		fi
-	fi
-	op=$(patches_list_versions "$cli_jar" "$patches_jar" "$pkg_name" "$is_experimental") || return 1
-	op=$(sed -n '/Most common compatible versions:/,$p' <<<"$op" | awk 'NR > 1 {print $1}')
-	if [ -z "$op" ]; then
-		abort "No patches found for '$pkg_name' in patches '$patches_jar'"
-	elif [ "$op" = "Any" ]; then
-		return
-	fi
-	get_highest_ver <<<"$op" || return 1
-}
-
-patches_list_versions() {
-	local cli_jar=$1 patches_jar=$2 pkg_name=$3 is_experimental=$4
-	local cmd_base="java -jar '$cli_jar' list-versions"
-
-	# TODO: remove this later
-	local cli_name
-	cli_name=$(basename "$cli_jar")
-	if [ "${cli_name::8}" = "revanced" ]; then
-		cmd_base+=" -b"
-	elif [ "$is_experimental" = "true" ]; then
-		cmd_base+=" -x"
-	fi
-
-	local cmd="${cmd_base} --patches='$patches_jar' -f '$pkg_name'"
-	if op=$(eval "$cmd" 2>&1); then
-		echo "$op"
-		return
-	fi
-
-	cmd="${cmd_base} '$patches_jar' -f '$pkg_name'"
-	if op=$(eval "$cmd" 2>&1); then
-		echo "$op"
-		return
-	fi
-
-	epr "Could not list versions ($pkg_name) $cli_jar: '$op'"
-	return 1
-}
-patches_list() {
-	local cli_jar=$1 patches_jar=$2 pkg_name=$3 is_experimental=$4
-	local op
-	if ! op=$(java -jar "$cli_jar" list-patches -p "$patches_jar" --filter-package-name "$pkg_name" --versions --packages -b 2>&1); then
-		local cmd="java -jar '$cli_jar' list-patches --patches '$patches_jar' -f '$pkg_name' --with-versions --with-packages"
-		if [ "$is_experimental" = "true" ]; then cmd+=" -x"; fi
-		if ! op=$(eval "$cmd" 2>&1); then
-			epr "Could not get patches list ($pkg_name) $cli_jar: '$op'"
-			return 1
-		fi
-
-	fi
-	echo "$op"
-}
-
 isoneof() {
 	local i=$1 v
 	shift
@@ -900,6 +742,7 @@ get_direct_resp() { __DIRECT_APKNAME__=$(awk -F/ '{print $NF}' <<<"$1"); }
 
 patch_apk() {
 	local stock_input=$1 patched_apk=$2 patcher_args=$3 cli_jar=$4 patches_jar=$5
+	[ "${6:-}" = reseam ] || { epr "Only the Reseam patcher is supported."; return 1; }
 	if [ "${6:-}" = reseam ]; then
 		local trust_key signing_dir="${RESEAM_SIGNING_DIR:-${CWD}/keys/reseam}"
 		local signing_key="${signing_dir}/signing.pk8" signing_cert="${signing_dir}/signing.der"
@@ -933,14 +776,6 @@ patch_apk() {
 	local cmd="java -jar '$cli_jar' patch '$stock_input' $purge_flag -o '$patched_apk' -p '$patches_jar' --keystore='${CWD}/keys/rvx/ks.keystore' \
 --keystore-entry-password=123456789 --keystore-password=123456789 --signer=jhc --keystore-entry-alias=jhc -t '$tmp_files' $patcher_args"
 
-	# TODO: remove this later
-	local cli_name
-	cli_name=$(basename "$cli_jar")
-	if [ "${cli_name::8}" = "revanced" ]; then
-		cmd+=" -b"
-		if [ "$OS" = "Android" ]; then cmd+=" --custom-aapt2-binary='${AAPT2}'"; fi
-	fi
-
 	pr "$cmd"
 	if eval "$cmd"; then [ -f "$patched_apk" ]; else
 		rm "$patched_apk" 2>/dev/null || :
@@ -962,7 +797,6 @@ build_rv_impl() {
 	eval "declare -A args=${1#*=}"
 	local version="" pkg_name=""
 	local mode_arg=${args[build_mode]} version_mode=${args[version]}
-	local patcher=${args[patcher]:-revanced}
 	local app_name=${args[app_name]}
 	local app_name_l=${app_name,,}
 	app_name_l=${app_name_l// /-}
@@ -972,26 +806,20 @@ build_rv_impl() {
 	local arch_f="${arch// /}"
 
 	local p_patcher_args=()
-	if [ "$patcher" = reseam ]; then
-		local patch_type patch_flag patch_name custom_arg
-		for patch_type in excluded included; do
-			patch_flag=--disable
-			[ "$patch_type" = included ] && patch_flag=--enable
-			while IFS= read -r patch_name; do
-				patch_name=${patch_name#\"}
-				patch_name=${patch_name%\"}
-				[ -n "$patch_name" ] && p_patcher_args+=("$patch_flag" "$patch_name")
-			done < <(list_args "${args[${patch_type}_patches]}")
-		done
-		[ "${args[exclusive_patches]}" = true ] && p_patcher_args+=(--preset none)
-		while IFS= read -r custom_arg; do
-			p_patcher_args+=("$custom_arg")
-		done < <(jq -r '.[]' <<<"${args[reseam_args]}")
-	else
-		if [ "${args[excluded_patches]}" ]; then p_patcher_args+=("$(join_args "${args[excluded_patches]}" -d)"); fi
-		if [ "${args[included_patches]}" ]; then p_patcher_args+=("$(join_args "${args[included_patches]}" -e)"); fi
-		[ "${args[exclusive_patches]}" = true ] && p_patcher_args+=("--exclusive")
-	fi
+	local patch_type patch_flag patch_name custom_arg
+	for patch_type in excluded included; do
+		patch_flag=--disable
+		[ "$patch_type" = included ] && patch_flag=--enable
+		while IFS= read -r patch_name; do
+			patch_name=${patch_name#\"}
+			patch_name=${patch_name%\"}
+			[ -n "$patch_name" ] && p_patcher_args+=("$patch_flag" "$patch_name")
+		done < <(list_args "${args[${patch_type}_patches]}")
+	done
+	[ "${args[exclusive_patches]}" = true ] && p_patcher_args+=(--preset none)
+	while IFS= read -r custom_arg; do
+		p_patcher_args+=("$custom_arg")
+	done < <(jq -r '.[]' <<<"${args[reseam_args]}")
 
 	local tried_dl=()
 	if [ "${args[pkg_name]}" ]; then
@@ -1015,50 +843,25 @@ build_rv_impl() {
 		return 0
 	fi
 	pr "Package name of '${table}' is '$pkg_name'"
-	local list_patches=""
-
-	local is_experimental="false"
-	if [ "$version_mode" = "experimental" ]; then is_experimental="true"; fi
-	if [ "$patcher" = reseam ]; then
-		case "$version_mode" in
-			auto)
-				version=$(reseam_supported_version "${args[patches_src]}" "${args[patches_tag]}" "$pkg_name") || {
-					epr "Could not read the supported app version from Reseam patches '${args[patches_tag]}'."
-					return 1
-				}
-				if [ -z "$version" ]; then
-					epr "Reseam patches '${args[patches_tag]}' do not declare a supported version for '$pkg_name'."
-					return 1
-				fi
-				;;
-			experimental)
-				epr "Reseam does not support version='experimental'. Set version='auto' or specify a version."
+	case "$version_mode" in
+		auto)
+			version=$(reseam_supported_version "${args[patches_src]}" "${args[patches_tag]}" "$pkg_name") || {
+				epr "Could not read the supported app version from Reseam patches '${args[patches_tag]}'."
 				return 1
-				;;
-		esac
-	else
-		list_patches=$(patches_list "$cli_jar" "$patches_jar" "$pkg_name" "$is_experimental") || return 1
-	fi
+			}
+			if [ -z "$version" ]; then
+				epr "Reseam patches '${args[patches_tag]}' do not declare a supported version for '$pkg_name'."
+				return 1
+			fi
+			;;
+		experimental)
+			epr "Reseam does not support version='experimental'. Set version='auto' or specify a version."
+			return 1
+			;;
+	esac
 	local get_latest_ver=false
-	if [ "$patcher" = reseam ]; then
-		if [ "$version_mode" = latest ]; then
-			get_latest_ver="true"
-		elif [ "$version_mode" != auto ]; then
-			version=$version_mode
-		fi
-	elif isoneof "$version_mode" "auto" "experimental"; then
-		if ! version=$(get_patch_last_supported_ver "$list_patches" "$pkg_name" "${args[included_patches]}" "$is_experimental"); then
-			epr "get_patch_last_supported_ver failed '$list_patches'"
-			return
-		elif [ -z "$version" ]; then get_latest_ver="true"; fi
-	elif [ "$version_mode" = "latest" ]; then
-		get_latest_ver="true"
-		p_patcher_args+=("-f")
-	else
-		version=$version_mode
-		p_patcher_args+=("-f")
-	fi
-	if [ $get_latest_ver = "true" ]; then
+	if [ "$version_mode" = latest ]; then get_latest_ver=true; else version=${version:-$version_mode}; fi
+	if [ "$get_latest_ver" = true ]; then
 		if ! isoneof "$dl_from" "${tried_dl[@]}"; then
 			if ! get_"${dl_from}"_resp "${args[${dl_from}_dlurl]}"; then
 				abort "ERROR: Could not get '${table}' from '${dl_from}'"
@@ -1125,22 +928,7 @@ build_rv_impl() {
 	local patches_ver=${args[patches_tag]-}
 	if [ -z "$patches_ver" ]; then
 		patches_ver="${args[ptjar]##*/}"
-		patches_ver="${patches_ver%.mpp}"
-		patches_ver="${patches_ver#patches-}"
-		if [ "${args[patcher_args]}" ]; then p_patcher_args+=("${args[patcher_args]}"); fi
-	fi
-
-	local branding_patch
-	branding_patch=$(grep "^Name: " <<<"$list_patches" | grep -i "custom branding" || :) branding_patch=${branding_patch#*: }
-	if [[ ${p_patcher_args[*]} =~ $branding_patch ]]; then
-		branding_patch=""
-	fi
-
-	local microg_patch
-	microg_patch=$(grep "^Name: " <<<"$list_patches" | grep -i "gmscore\|microg" || :) microg_patch=${microg_patch#*: }
-	if [ -n "$microg_patch" ] && [[ ${p_patcher_args[*]} =~ $microg_patch ]]; then
-		wpr "Cannot include/exclude microg patch as that's done by rvmm builder automatically."
-		p_patcher_args=("${p_patcher_args[@]//-[ei] ${microg_patch}/}")
+		patches_ver="${patches_ver%.reseam}"
 	fi
 
 	local patcher_args patched_apk build_mode
@@ -1149,58 +937,21 @@ build_rv_impl() {
 	for build_mode in "${build_mode_arr[@]}"; do
 		patcher_args=("${p_patcher_args[@]}")
 		pr "Building '${table}' in '$build_mode' mode"
-		if [ -n "$microg_patch" ]; then
-			patched_apk="${TEMP_DIR}/${app_name_l}-${rv_brand_f}-${version_f}-${arch_f}-${build_mode}.apk"
-		else
-			patched_apk="${TEMP_DIR}/${app_name_l}-${rv_brand_f}-${version_f}-${arch_f}.apk"
-		fi
+		patched_apk="${TEMP_DIR}/${app_name_l}-${rv_brand_f}-${version_f}-${arch_f}.apk"
 
 		if [ "$build_mode" = "apk" ]; then
-			if [ -n "$microg_patch" ]; then
-				patcher_args+=("-e \"${microg_patch}\"")
-			fi
+			patcher_args+=(--enable "GmsCore support")
 		elif [ "$build_mode" = "module" ]; then
-			if [ -n "$microg_patch" ]; then
-				patcher_args+=("-d \"${microg_patch}\"")
-			fi
-			if [ "$patcher" = reseam ]; then
-				patcher_args+=(--disable "GmsCore support")
-			fi
-			if [ -n "$branding_patch" ]; then
-				patcher_args+=("-d \"${branding_patch}\"")
-			fi
+			patcher_args+=(--disable "GmsCore support")
 		else
 			abort unreachable
-		fi
-
-		if [ "$patcher" != reseam ] && grep -Fq -- '--striplibs' <<<"$(java 2>&1 -jar "$cli_jar" patch)"; then
-			# bug in --striplibs ?
-			if [ "$build_mode" = "module" ]; then
-				patcher_args+=("--striplibs mips")
-			else
-				if [ "$arch" = "arm64-v8a" ]; then
-					patcher_args+=("--striplibs arm64-v8a")
-				elif [ "$arch" = "arm-v7a" ]; then
-					patcher_args+=("--striplibs armeabi-v7a")
-				elif [ "$arch" = "x86" ]; then
-					patcher_args+=("--striplibs x86")
-				elif [ "$arch" = "x86_64" ]; then
-					patcher_args+=("--striplibs x86_64")
-				else
-					patcher_args+=("--striplibs arm64-v8a,armeabi-v7a")
-				fi
-			fi
 		fi
 
 		local apk_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-v${version_f}-${arch_f}.apk"
 		if [ "${NORB:-}" != true ] || { [ ! -f "$patched_apk" ] && [ ! -f "$apk_output" ]; }; then
 			local patch_status=0
-			if [ "$patcher" = reseam ]; then
-				patch_apk "$stock_apk" "$patched_apk" "" "${args[cli]}" "${args[ptjar]}" reseam \
-					"${args[reseam_index_url]}" "${patcher_args[@]}" || patch_status=$?
-			else
-				patch_apk "$stock_apk" "$patched_apk" "${patcher_args[*]}" "${args[cli]}" "${args[ptjar]}" || patch_status=$?
-			fi
+			patch_apk "$stock_apk" "$patched_apk" "" "${args[cli]}" "${args[ptjar]}" reseam \
+				"${args[reseam_index_url]}" "${patcher_args[@]}" || patch_status=$?
 			if [ "$patch_status" -ne 0 ]; then
 				epr "Building '${table}' failed!"
 				return 0
