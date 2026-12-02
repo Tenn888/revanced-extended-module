@@ -7,7 +7,7 @@
     },
     "Reseam/patches@latest": {
       "version": "1.8.0",
-      "asset": "reseam-patches-1.8.0.reseam",
+      "asset": "patches-1.8.0.reseam",
       "releases": "https://github.com/Reseam/patches/releases"
     }
   },
