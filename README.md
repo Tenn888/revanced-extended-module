@@ -4,18 +4,37 @@
 
 # ReVanced Extended Module
 
-ReVanced module and APK builder.
+This project builds patched APKs and Magisk/KernelSU modules for YouTube and
+YouTube Music from the ReVanced Extended and Reseam ecosystem.
 
 Get the [latest CI release](https://github.com/Tenn888/revanced-extended-module/releases).
 
-Use [**zygisk-detach**](https://github.com/j-hc/zygisk-detach) to detach YouTube and YT Music from the Play Store if you use Magisk modules.
+## Included builds
+
+- ReVanced Extended YouTube:
+  - `21.39.525`
+  - `21.13.164`
+  - `20.05.46`
+- ReVanced Extended YouTube Music:
+  - `9.40.51`
+  - `9.15.51`
+  - `8.30.54`
+- Reseam YouTube: latest supported version
+- Reseam YouTube Music: latest supported version
+
+The Extended builds use `anddea/revanced-patches` and the Reseam builds use
+`Reseam/patches`. The builder is implemented with the Reseam CLI and creates both
+APK and root-module variants, where applicable.
+
+Use [**zygisk-detach**](https://github.com/j-hc/zygisk-detach) to prevent the Play
+Store from replacing or updating the stock apps when using root modules.
 
 ## Installation
 
 <details>
 <summary><big>Non-root APKs</big></summary>
 
-1. Install [MicroG RE](https://github.com/MorpheApp/MicroG-RE/releases). It is required to sign in to a Google account and use Google services.
+1. Install [Reseam GmsCore](https://github.com/Reseam/gmscore/releases). It is required to sign in to a Google account and use Google services in patched apps.
 2. Download and install the matching APK from [Releases](https://github.com/Tenn888/revanced-extended-module/releases/).
 3. To update, install the newer APK over the existing version.
 
@@ -31,25 +50,23 @@ Use [**zygisk-detach**](https://github.com/j-hc/zygisk-detach) to detach YouTube
 
 </details>
 
-
 ## Troubleshooting the classic module mount method
 
 For example:
 - **"Reflash needed"** errors after rebooting
 - **"Suspicious mount detected"** warnings from root detection apps
 
-Consider using [rvmm-zygisk-mount](https://github.com/j-hc/rvmm-zygisk-mount).
+Consider using [rvmm-zygisk-mount](https://github.com/j-hc/rvmm-zygisk-mount),
+which can provide a Zygisk-based mount and improve compatibility with modern
+root setups.
 
 ## Building Locally
 
 ### Requirements
 
-- Java 21, curl, git, jq, unzip and zip
-
-### On Termux
-```console
-bash <(curl -sSf https://raw.githubusercontent.com/Tenn888/revanced-extended-module/main/build-termux.sh)
-```
+- Linux x86_64
+- Java 21
+- `curl`, `git`, `jq`, `unzip`, and `zip`
 
 ### On Linux
 ```console
@@ -57,3 +74,9 @@ $ git clone https://github.com/Tenn888/revanced-extended-module --depth 1
 $ cd revanced-extended-module
 $ ./build.sh
 ```
+
+## Automated builds
+
+The GitHub Actions CI workflow checks for patch and app updates daily at 21:00 UTC.
+When updates are found, it creates a numbered release, publishes APK and module
+ZIP files, and updates the module update JSON files on the `update` branch.
