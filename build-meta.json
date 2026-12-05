@@ -6,8 +6,8 @@
       "releases": "https://github.com/anddea/revanced-patches/releases"
     },
     "Reseam/patches@latest": {
-      "version": "1.10.0",
-      "asset": "patches-1.10.0.reseam",
+      "version": "1.11.0",
+      "asset": "patches-1.11.0.reseam",
       "releases": "https://github.com/Reseam/patches/releases"
     }
   },
