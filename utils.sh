@@ -241,7 +241,7 @@ config_update() {
 				fi
 			fi
 		fi
-		if [ "$(toml_get "$t" version || :)" = auto ]; then
+		if [ "${sources["$source_key"]}" = 1 ] && [ "$(toml_get "$t" version || :)" = auto ]; then
 			local pkg_name current_version supported_version version_key
 			pkg_name=$(toml_get "$t" pkg-name) || pkg_name=""
 			if [[ "$pkg_name" = com.google.android.youtube || "$pkg_name" = com.google.android.apps.youtube.music ]]; then

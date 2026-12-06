@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check app patch updates
+      - name: Check patch release updates
         id: should_build
         shell: bash
         env:
@@ -33,11 +33,11 @@ jobs:
           else
             UPDATE_CFG=$(./build.sh config.toml --config-update)
             if [ "$UPDATE_CFG" ]; then
-              echo "New app patch updates detected:"
+              echo "New patch versions detected:"
               echo "$UPDATE_CFG"
               echo "SHOULD_BUILD=1" >> $GITHUB_OUTPUT
             else
-              echo "No new app patch updates found."
+              echo "No new patch versions found."
               echo "SHOULD_BUILD=0" >> $GITHUB_OUTPUT
             fi
           fi
