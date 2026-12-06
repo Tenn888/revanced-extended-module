@@ -1,7 +1,3 @@
-<p align="center">
-    <a href="README.ru.md">🇷🇺 Русский</a>
-</p>
-
 # ReVanced Extended Module
 
 This project builds patched APKs and Magisk/KernelSU modules for YouTube and
@@ -9,25 +5,24 @@ YouTube Music from the ReVanced Extended and Reseam ecosystem.
 
 Get the [latest CI release](https://github.com/Tenn888/revanced-extended-module/releases).
 
-## Included builds
+## Latest downloads
 
-- ReVanced Extended YouTube:
-  - `21.39.525`
-  - `21.13.164`
-  - `20.05.46`
-- ReVanced Extended YouTube Music:
-  - `9.40.51`
-  - `9.15.51`
-  - `8.30.54`
-- Reseam YouTube: latest supported version
-- Reseam YouTube Music: latest supported version
+Each link points to the latest successful build available for that profile.
 
-The Extended builds use `anddea/revanced-patches` and the Reseam builds use
-`Reseam/patches`. The builder is implemented with the Reseam CLI and creates both
-APK and root-module variants, where applicable.
-
-Use [**zygisk-detach**](https://github.com/j-hc/zygisk-detach) to prevent the Play
-Store from replacing or updating the stock apps when using root modules.
+| Build | NonRoot | Root |
+| :--- | :---: | :---: |
+| `youtube-music-revanced-extended-v8.30.54-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-v8.30.54-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-module-v8.30.54-arm-v7a.zip) |
+| `youtube-music-revanced-extended-v8.30.54-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-v8.30.54-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-module-v8.30.54-arm64-v8a.zip) |
+| `youtube-music-revanced-extended-v9.15.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-v9.15.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-module-v9.15.51-arm-v7a.zip) |
+| `youtube-music-revanced-extended-v9.15.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-v9.15.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-module-v9.15.51-arm64-v8a.zip) |
+| `youtube-music-revanced-extended-v9.40.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-v9.40.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-module-v9.40.51-arm-v7a.zip) |
+| `youtube-music-revanced-extended-v9.40.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-v9.40.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-music-revanced-extended-module-v9.40.51-arm64-v8a.zip) |
+| `youtube-music-reseam-v9.40.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/57/youtube-music-reseam-v9.40.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/57/youtube-music-reseam-module-v9.40.51-arm-v7a.zip) |
+| `youtube-music-reseam-v9.40.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/57/youtube-music-reseam-v9.40.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/57/youtube-music-reseam-module-v9.40.51-arm64-v8a.zip) |
+| `youtube-revanced-extended-v20.05.46-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-revanced-extended-v20.05.46-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-revanced-extended-module-v20.05.46-all.zip) |
+| `youtube-revanced-extended-v21.13.164-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-revanced-extended-v21.13.164-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-revanced-extended-module-v21.13.164-all.zip) |
+| `youtube-revanced-extended-v21.39.525-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-revanced-extended-v21.39.525-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/53/youtube-revanced-extended-module-v21.39.525-all.zip) |
+| `youtube-reseam-v21.40.166-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/57/youtube-reseam-v21.40.166-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/57/youtube-reseam-module-v21.40.166-all.zip) |
 
 ## Installation
 
@@ -35,7 +30,7 @@ Store from replacing or updating the stock apps when using root modules.
 <summary><big>Non-root APKs</big></summary>
 
 1. Install [Reseam GmsCore](https://github.com/Reseam/gmscore/releases). It is required to sign in to a Google account and use Google services in patched apps.
-2. Download and install the matching APK from [Releases](https://github.com/Tenn888/revanced-extended-module/releases/).
+2. Download and install the matching APK from the table above.
 3. To update, install the newer APK over the existing version.
 
 </details>
@@ -43,7 +38,7 @@ Store from replacing or updating the stock apps when using root modules.
 <details>
 <summary><big>Root modules</big></summary>
 
-1. Flash the module ZIP through Magisk or KernelSU and reboot the device.
+1. Download the matching module ZIP from the table above, flash it through Magisk or KernelSU, and reboot the device.
 2. In KernelSU, open **Superuser**, select YouTube or YouTube Music, and disable **Unmount modules**. If the **Custom** section is available, change the setting there.
 3. To update, use the root manager's update function or flash the newer ZIP over the existing module.
 4. To prevent Google Play from replacing the stock app, install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) and detach YouTube or YouTube Music.
@@ -79,4 +74,5 @@ $ ./build.sh
 
 The GitHub Actions CI workflow checks for patch and app updates daily at 21:00 UTC.
 When updates are found, it creates a numbered release, publishes APK and module
-ZIP files, and updates the module update JSON files on the `update` branch.
+ZIP files, refreshes the download links in this README, and updates the module
+update JSON files on the `update` branch.

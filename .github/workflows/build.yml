@@ -89,6 +89,110 @@ jobs:
             gh release create "$TAG" ./build/* --title "Release" --notes "$BODY"
           fi
 
+      - name: Update README download links
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          TAG: ${{ steps.next_ver_code.outputs.NEXT_VER_CODE }}
+        run: |
+          python3 - "$TAG" "$GITHUB_REPOSITORY" "$GITHUB_SERVER_URL" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          from urllib.parse import quote
+
+          tag, repository, server_url = sys.argv[1:]
+          release_url = f"{server_url}/{repository}/releases/download/{quote(tag, safe='')}"
+          readme = Path("README.md")
+          text = readme.read_text()
+          latest_heading = re.search(r"(?m)^## Latest downloads\s*$", text)
+          if not latest_heading:
+              raise SystemExit("README.md is missing the Latest downloads section")
+          next_heading = re.search(r"(?m)^##\s+", text[latest_heading.end():])
+          section_end = latest_heading.end() + next_heading.start() if next_heading else len(text)
+          section = text[latest_heading.end():section_end]
+          table_header = re.search(r"(?m)^\|\s*Build\s*\|[^\n]*\|\s*$", section)
+          if not table_header:
+              raise SystemExit("README.md is missing the downloads table header")
+          table_start = latest_heading.end() + table_header.start()
+          row_pattern = re.compile(
+              r"^\|\s*`(?P<key>[^`]+)`\s*\|\s*(?:\[APK\]\((?P<apk>[^)]+)\)|-)"
+              r"\s*\|\s*(?:\[ZIP\]\((?P<module>[^)]+)\)|-)\s*\|$"
+          )
+
+          def profile_key(key):
+              return re.sub(r"-reseam-v\d+(?:\.\d+)+(?=-|$)", "-reseam", key)
+
+          downloads = {}
+          old_table = text[table_start:section_end].strip()
+          table_lines = old_table.splitlines()
+          if len(table_lines) < 2 or not table_lines[1].startswith("|") or "---" not in table_lines[1]:
+              raise SystemExit("README.md downloads table is missing its separator row")
+          for line in table_lines[2:]:
+              if not line.strip():
+                  continue
+              match = row_pattern.fullmatch(line)
+              if not match:
+                  raise SystemExit(f"Unrecognized row in README download table: {line}")
+              key = match.group("key")
+              downloads[profile_key(key)] = {
+                  "key": key,
+                  "apk": match.group("apk"),
+                  "module": match.group("module"),
+              }
+
+          current_builds = {}
+
+          for asset in Path("build").iterdir():
+              if not asset.is_file():
+                  continue
+
+              if asset.suffix == ".apk":
+                  key, kind = asset.stem, "apk"
+              elif asset.suffix == ".zip" and "-module-v" in asset.stem:
+                  key, kind = asset.stem.replace("-module", "", 1), "module"
+              else:
+                  continue
+
+              current_builds.setdefault(key, {})[kind] = asset.name
+
+          if not current_builds:
+              raise SystemExit("No APK or module ZIP files found in build/")
+
+          for key, assets in current_builds.items():
+              identity = profile_key(key)
+              previous = downloads.get(identity)
+              if previous and previous["key"] == key:
+                  links = {"apk": previous["apk"], "module": previous["module"]}
+              else:
+                  links = {"apk": None, "module": None}
+
+              for kind, filename in assets.items():
+                  links[kind] = f"{release_url}/{quote(filename, safe='-._~')}"
+              downloads[identity] = {"key": key, **links}
+
+          rows = table_lines[:2]
+          for entry in sorted(downloads.values(), key=lambda item: item["key"]):
+              apk_link = f"[APK]({entry['apk']})" if entry["apk"] else "-"
+              module_link = f"[ZIP]({entry['module']})" if entry["module"] else "-"
+              key = entry["key"]
+              rows.append(f"| `{key}` | {apk_link} | {module_link} |")
+
+          suffix = text[section_end:]
+          text = text[:table_start] + "\n".join(rows) + ("\n\n" + suffix.lstrip("\n") if suffix else "\n")
+          readme.write_text(text)
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Update README download links for release $TAG" \
+              -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+
       - name: Update modules changelog and update json
         id: update_config
         run: |
