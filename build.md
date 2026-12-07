@@ -1,18 +1,18 @@
-YouTube-Extended-21.39.525, 5.0.0-dev.1
-YouTube-Extended-21.13.164, 5.0.0-dev.1
+YouTube-Extended-21.39.525, 5.0.0-dev.2
+YouTube-Extended-21.13.164, 5.0.0-dev.2
 YouTube-Extended-20.51.39, 4.4.0-dev.9
 YouTube-Extended-20.21.37, 4.4.0-dev.9
-YouTube-Extended-20.05.46, 5.0.0-dev.1
+YouTube-Extended-20.05.46, 5.0.0-dev.2
 YouTube-Extended-19.28.42, 4.4.0-dev.9
 
-YouTube-Music-Extended-9.40.51, 5.0.0-dev.1
-YouTube-Music-Extended-9.15.51, 5.0.0-dev.1
-YouTube-Music-Extended-8.30.54, 5.0.0-dev.1
+YouTube-Music-Extended-9.40.51, 5.0.0-dev.2
+YouTube-Music-Extended-9.15.51, 5.0.0-dev.2
+YouTube-Music-Extended-8.30.54, 5.0.0-dev.2
 YouTube-Music-Extended-7.16.53, 4.4.0-dev.9
 YouTube-Music-Extended-6.29.59, 4.4.0-dev.9
 
-YouTube-Music-Reseam, 1.11.0
-YouTube-Reseam, 1.11.0
+YouTube-Music-Reseam, 1.12.0
+YouTube-Reseam, 1.12.0
 
 Install [MicroG](https://github.com/Reseam/gmscore/releases) for Non-Root YouTube and YT Music APKs
 Install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) to detach YouTube and YT Music modules from Play Store
