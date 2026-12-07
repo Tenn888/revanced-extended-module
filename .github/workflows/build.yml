@@ -41,7 +41,8 @@ jobs:
       - name: Update config
         if: ${{ inputs.from_ci }}
         run: |
-          if git checkout origin/update build-meta.json; then
+          if git cat-file -e origin/update:build-meta.json 2>/dev/null; then
+            git show origin/update:build-meta.json > build-meta.json
             UPDATE_CFG=$(./build.sh config.toml --config-update)
             if [ "$UPDATE_CFG" ]; then
               echo "'$UPDATE_CFG'"
