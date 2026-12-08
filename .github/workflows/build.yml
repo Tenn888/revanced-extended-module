@@ -172,7 +172,44 @@ jobs:
               downloads[identity] = {"key": key, **links}
 
           rows = table_lines[:2]
-          for entry in sorted(downloads.values(), key=lambda item: item["key"]):
+          profile_order = (
+              "youtube-revanced-extended",
+              "youtube-reseam",
+              "youtube-music-revanced-extended",
+              "youtube-music-reseam",
+          )
+          architecture_order = {
+              "arm-v7a": 0,
+              "arm64-v8a": 1,
+              "all": 0,
+          }
+
+          def natural_key(value):
+              return tuple(
+                  (0, int(part)) if part.isdigit() else (1, part)
+                  for part in re.split(r"(\d+)", value)
+              )
+
+          def download_key(entry):
+              key = entry["key"]
+              for index, prefix in enumerate(profile_order):
+                  if key.startswith(f"{prefix}-"):
+                      suffix = key[len(prefix) + 1:]
+                      match = re.fullmatch(r"v(\d+(?:\.\d+)+)-(.+)", suffix)
+                      if match:
+                          version = tuple(int(part) for part in match.group(1).split("."))
+                          architecture = match.group(2)
+                          return (
+                              index,
+                              0,
+                              version,
+                              architecture_order.get(architecture, len(architecture_order)),
+                              architecture,
+                          )
+                      return index, 1, natural_key(suffix), 0, ""
+              return len(profile_order), 1, natural_key(key), 0, ""
+
+          for entry in sorted(downloads.values(), key=download_key):
               apk_link = f"[APK]({entry['apk']})" if entry["apk"] else "-"
               module_link = f"[ZIP]({entry['module']})" if entry["module"] else "-"
               key = entry["key"]
@@ -187,8 +224,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add README.md
           if ! git diff --cached --quiet; then
-            git commit -m "Update README download links for release $TAG" \
-              -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+            git commit -m "Update README download links for release $TAG"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
