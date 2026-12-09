@@ -1,11 +1,27 @@
 enable-module-update = true 
 parallel-jobs = 1
 
+["YouTube-Extended-21.45.90"]
+app-name = "YouTube"
+pkg-name = "com.google.android.youtube"
+rv-brand = "ReVanced Extended"
+module-prop-name = "youtube-extended-21-45-90"
+build-mode = "both"
+version = "21.45.90"
+patches-source = "anddea/revanced-patches"
+patches-version = "dev"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
+uptodown-dlurl = "https://youtube.en.uptodown.com/android"
+archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
+
 ["YouTube-Extended-21.39.525"]
 app-name = "YouTube"
 pkg-name = "com.google.android.youtube"
 rv-brand = "ReVanced Extended"
-module-prop-name = "youtube-extended-21.39.525"
+module-prop-name = "youtube-extended-21-39-525"
 build-mode = "both"
 version = "21.39.525"
 patches-source = "anddea/revanced-patches"
@@ -33,6 +49,22 @@ apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
 archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
 
+["YouTube-Extended-20.21.37"]
+app-name = "YouTube"
+pkg-name = "com.google.android.youtube"
+rv-brand = "ReVanced Extended"
+module-prop-name = "youtube-extended-20-21-37"
+build-mode = "both"
+version = "20.21.37"
+patches-source = "anddea/revanced-patches"
+patches-version = "dev"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
+uptodown-dlurl = "https://youtube.en.uptodown.com/android"
+archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
+
 ["YouTube-Extended-20.05.46"]
 app-name = "YouTube"
 pkg-name = "com.google.android.youtube"
@@ -49,11 +81,44 @@ apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
 archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
 
+["YouTube-Extended-19.28.42"]
+app-name = "YouTube"
+pkg-name = "com.google.android.youtube"
+rv-brand = "ReVanced Extended"
+module-prop-name = "youtube-extended-19-28-42"
+build-mode = "both"
+version = "19.28.42"
+patches-source = "anddea/revanced-patches"
+patches-version = "dev"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
+uptodown-dlurl = "https://youtube.en.uptodown.com/android"
+archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
+
+["YouTube-Music-Extended-9.45.51"]
+app-name = "YouTube Music"
+pkg-name = "com.google.android.apps.youtube.music"
+rv-brand = "ReVanced Extended"
+module-prop-name = "youtube-music-extended-9-45-51"
+build-mode = "both"
+arch = "both"
+version = "9.45.51"
+patches-source = "anddea/revanced-patches"
+patches-version = "dev"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
+uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
+archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
+
 ["YouTube-Music-Extended-9.40.51"]
 app-name = "YouTube Music"
 pkg-name = "com.google.android.apps.youtube.music"
 rv-brand = "ReVanced Extended"
-module-prop-name = "youtube-music-extended-9.40.51"
+module-prop-name = "youtube-music-extended-9-40-51"
 build-mode = "both"
 arch = "both"
 version = "9.40.51"
@@ -91,6 +156,40 @@ module-prop-name = "youtube-music-extended-8-30-54"
 build-mode = "both"
 arch = "both"
 version = "8.30.54"
+patches-source = "anddea/revanced-patches"
+patches-version = "dev"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
+uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
+archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
+
+["YouTube-Music-Extended-7.25.53"]
+app-name = "YouTube Music"
+pkg-name = "com.google.android.apps.youtube.music"
+rv-brand = "ReVanced Extended"
+module-prop-name = "youtube-music-extended-7-25-53"
+build-mode = "both"
+arch = "both"
+version = "7.25.53"
+patches-source = "anddea/revanced-patches"
+patches-version = "dev"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
+uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
+archive-dlurl = "https://archive.org/download/revanced-extended-stock-apks/"
+
+["YouTube-Music-Extended-6.20.51"]
+app-name = "YouTube Music"
+pkg-name = "com.google.android.apps.youtube.music"
+rv-brand = "ReVanced Extended"
+module-prop-name = "youtube-music-extended-6-20-51"
+build-mode = "both"
+arch = "both"
+version = "6.20.51"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
