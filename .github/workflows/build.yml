@@ -6,6 +6,10 @@ on:
         type: boolean
         required: false
         default: true
+      build_config:
+        type: string
+        required: false
+        default: ""
 
   workflow_dispatch:
 
@@ -40,14 +44,24 @@ jobs:
 
       - name: Update config
         if: ${{ inputs.from_ci }}
+        env:
+          BUILD_CONFIG: ${{ inputs.build_config }}
         run: |
           if git cat-file -e origin/update:build-meta.json 2>/dev/null; then
             git show origin/update:build-meta.json > build-meta.json
-            UPDATE_CFG=$(./build.sh config.toml --config-update)
-            if [ "$UPDATE_CFG" ]; then
+            if [ -n "$BUILD_CONFIG" ]; then
+              printf '%s\n' "$BUILD_CONFIG" > config.json
+            else
+              UPDATE_CFG=$(./build.sh config.toml --config-update)
+              if [ -z "$UPDATE_CFG" ]; then
+                echo "::error::No updated build config was provided; refusing to build every configured profile."
+                exit 1
+              fi
               echo "'$UPDATE_CFG'"
-              echo "$UPDATE_CFG" > config.json
+              printf '%s\n' "$UPDATE_CFG" > config.json
             fi
+          elif [ -n "$BUILD_CONFIG" ]; then
+            printf '%s\n' "$BUILD_CONFIG" > config.json
           fi
 
       - name: Get next version code

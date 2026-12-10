@@ -35,6 +35,12 @@ jobs:
             if [ "$UPDATE_CFG" ]; then
               echo "New patch versions detected:"
               echo "$UPDATE_CFG"
+              DELIM="$(openssl rand -hex 8)"
+              {
+                echo "BUILD_CONFIG<<${DELIM}"
+                printf '%s\n' "$UPDATE_CFG"
+                echo "${DELIM}"
+              } >> "$GITHUB_OUTPUT"
               echo "SHOULD_BUILD=1" >> $GITHUB_OUTPUT
             else
               echo "No new patch versions found."
@@ -50,6 +56,7 @@ jobs:
 
     outputs:
       SHOULD_BUILD: ${{ steps.should_build.outputs.SHOULD_BUILD }}
+      BUILD_CONFIG: ${{ steps.should_build.outputs.BUILD_CONFIG }}
 
   build:
     permissions:
@@ -57,4 +64,7 @@ jobs:
     needs: check
     uses: ./.github/workflows/build.yml
     if: ${{ needs.check.outputs.SHOULD_BUILD == 1 }}
+    with:
+      from_ci: true
+      build_config: ${{ needs.check.outputs.BUILD_CONFIG }}
     secrets: inherit
