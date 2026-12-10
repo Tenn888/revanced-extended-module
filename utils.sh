@@ -398,6 +398,46 @@ merge_build_log() {
 			sub(/[[:space:]]+$/, "", line)
 			return line
 		}
+		function profile_rank(profile) {
+			if (profile ~ /^YouTube-Extended-/) return 0
+			if (profile ~ /^YouTube-Music-Extended-/) return 1
+			if (profile ~ /^YouTube(-Music)?-Reseam,?/) return 2
+			return 3
+		}
+		function profile_version(profile) {
+			if (profile ~ /^YouTube-Music-Extended-/) sub(/^YouTube-Music-Extended-/, "", profile)
+			else if (profile ~ /^YouTube-Extended-/) sub(/^YouTube-Extended-/, "", profile)
+			sub(/[[:space:]]+\(.*/, "", profile)
+			if (profile ~ /^[0-9]+(\.[0-9]+)+$/) return profile
+			return ""
+		}
+		function version_compare(a, b, a_count, b_count, a_parts, b_parts, i, max_count, av, bv) {
+			a_count = split(a, a_parts, ".")
+			b_count = split(b, b_parts, ".")
+			max_count = a_count > b_count ? a_count : b_count
+			for (i = 1; i <= max_count; i++) {
+				av = i <= a_count ? a_parts[i] + 0 : 0
+				bv = i <= b_count ? b_parts[i] + 0 : 0
+				if (av != bv) return av > bv ? 1 : -1
+			}
+			return 0
+		}
+		function profile_before(a, b, rank_a, rank_b, version_a, version_b, comparison) {
+			rank_a = profile_rank(a)
+			rank_b = profile_rank(b)
+			if (rank_a != rank_b) return rank_a < rank_b
+			if (rank_a <= 1) {
+				version_a = profile_version(a)
+				version_b = profile_version(b)
+				if (version_a != "" && version_b != "") {
+					comparison = version_compare(version_a, version_b)
+					if (comparison != 0) return comparison > 0
+				}
+			} else if (rank_a == 2 && a != b) {
+				return a < b
+			}
+			return 0
+		}
 		function set_footer(line) {
 			if (line ~ /^Install \[/ && line ~ /Reseam\/gmscore/) {
 				footer["reseam-microg"] = line
@@ -430,6 +470,16 @@ merge_build_log() {
 				misc[++misc_count] = line
 		}
 		END {
+			for (i = 2; i <= profile_count; i++) {
+				profile = profile_order[i]
+				j = i - 1
+				while (j >= 1 && profile_before(profile, profile_order[j])) {
+					profile_order[j + 1] = profile_order[j]
+					j--
+				}
+				profile_order[j + 1] = profile
+			}
+
 			for (i = 1; i <= profile_count; i++) {
 				profile = profile_order[i]
 				line = profiles[profile]
