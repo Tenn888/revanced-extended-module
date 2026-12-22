@@ -1,16 +1,16 @@
-YouTube-Extended-21.45.90, 5.0.0-dev.5
-YouTube-Extended-21.39.525, 5.0.0-dev.5
-YouTube-Extended-21.13.164, 5.0.0-dev.5
-YouTube-Extended-20.21.37, 5.0.0-dev.5
-YouTube-Extended-20.05.46, 5.0.0-dev.5
-YouTube-Extended-19.28.42, 5.0.0-dev.5
+YouTube-Extended-21.45.90, 5.0.0-dev.6
+YouTube-Extended-21.39.525, 5.0.0-dev.6
+YouTube-Extended-21.13.164, 5.0.0-dev.6
+YouTube-Extended-20.21.37, 5.0.0-dev.6
+YouTube-Extended-20.05.46, 5.0.0-dev.6
+YouTube-Extended-19.28.42, 5.0.0-dev.6
 
-YouTube-Music-Extended-9.45.51, 5.0.0-dev.5
-YouTube-Music-Extended-9.40.51, 5.0.0-dev.5
-YouTube-Music-Extended-9.15.51, 5.0.0-dev.5
-YouTube-Music-Extended-8.30.54, 5.0.0-dev.5
-YouTube-Music-Extended-7.25.53, 5.0.0-dev.5
-YouTube-Music-Extended-6.20.51, 5.0.0-dev.5
+YouTube-Music-Extended-9.45.51, 5.0.0-dev.6
+YouTube-Music-Extended-9.40.51, 5.0.0-dev.6
+YouTube-Music-Extended-9.15.51, 5.0.0-dev.6
+YouTube-Music-Extended-8.30.54, 5.0.0-dev.6
+YouTube-Music-Extended-7.25.53, 5.0.0-dev.6
+YouTube-Music-Extended-6.20.51, 5.0.0-dev.6
 
 YouTube-Music-Reseam, 1.23.2
 YouTube-Reseam, 1.23.2
