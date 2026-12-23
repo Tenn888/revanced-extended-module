@@ -11,7 +11,7 @@ version = "21.45.90"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -27,7 +27,7 @@ version = "21.39.525"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -43,7 +43,7 @@ version = "21.13.164"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -59,7 +59,7 @@ version = "20.21.37"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -75,7 +75,7 @@ version = "20.05.46"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -91,7 +91,7 @@ version = "19.28.42"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -108,7 +108,7 @@ version = "9.45.51"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -125,7 +125,7 @@ version = "9.40.51"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -142,7 +142,7 @@ version = "9.15.51"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -159,7 +159,7 @@ version = "8.30.54"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -176,7 +176,7 @@ version = "7.25.53"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -193,7 +193,7 @@ version = "6.20.51"
 patches-source = "anddea/revanced-patches"
 patches-version = "dev"
 reseam-args = [
-  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
