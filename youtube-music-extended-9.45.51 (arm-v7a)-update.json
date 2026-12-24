@@ -1,6 +1,6 @@
 {
-  "version": "v9.45.51 (patches 5.0.0-dev.7)",
-  "versionCode": 73,
-  "zipUrl": "https://github.com/Tenn888/revanced-extended-module/releases/download/73/youtube-music-revanced-extended-module-v9.45.51-arm-v7a.zip",
+  "version": "v9.45.51 (patches 5.0.0)",
+  "versionCode": 74,
+  "zipUrl": "https://github.com/Tenn888/revanced-extended-module/releases/download/74/youtube-music-revanced-extended-module-v9.45.51-arm-v7a.zip",
   "changelog": "https://raw.githubusercontent.com/Tenn888/revanced-extended-module/update/build.md"
 }

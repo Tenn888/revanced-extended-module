@@ -1,8 +1,8 @@
 {
   "patches": {
     "anddea/revanced-patches@dev": {
-      "version": "5.0.0-dev.7",
-      "asset": "revanced-patches-5.0.0-dev.7.reseam",
+      "version": "5.0.0",
+      "asset": "revanced-patches-5.0.0.reseam",
       "releases": "https://github.com/anddea/revanced-patches/releases"
     },
     "Reseam/patches@latest": {
