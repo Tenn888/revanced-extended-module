@@ -3,8 +3,6 @@
 This project builds patched APKs and Magisk/KernelSU modules for YouTube and
 YouTube Music from the ReVanced Extended and Reseam ecosystem.
 
-Get the [latest CI release](https://github.com/Tenn888/revanced-extended-module/releases).
-
 ## Latest downloads
 
 Each link points to the latest successful build available for that profile.
@@ -38,9 +36,11 @@ Each link points to the latest successful build available for that profile.
 <details>
 <summary><big>Non-root APKs</big></summary>
 
-1. Install [Reseam GmsCore](https://github.com/Reseam/gmscore/releases). It is required to sign in to a Google account and use Google services in patched apps.
+1. On first launch, choose one of the following sign-in methods for RVX: **Reseam GmsCore**, **Reseam Keyring**, or **Google WebView**.
 2. Download and install the matching APK from the table above.
-3. To update, install the newer APK over the existing version.
+3. To update, install the newer APK over the existing one.
+
+> RVX APKs now use package names compatible with Keyring: `app.reseam.android.youtube` for YouTube and `app.reseam.android.apps.youtube.music` for YouTube Music. Uninstall older RVX versions before installing these APKs; the new package names are not compatible with in-place updates.
 
 </details>
 

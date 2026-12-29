@@ -13,6 +13,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -30,6 +31,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -47,6 +49,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -64,6 +67,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -81,6 +85,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -98,6 +103,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 uptodown-dlurl = "https://youtube.en.uptodown.com/android"
@@ -116,6 +122,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -134,6 +141,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -152,6 +160,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -170,6 +179,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -188,6 +198,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
@@ -206,6 +217,7 @@ patches-version = "dev"
 included-patches = "'WebView sign-in'"
 reseam-args = [
   "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music",
 ]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 uptodown-dlurl = "https://youtube-music.en.uptodown.com/android"
