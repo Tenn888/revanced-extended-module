@@ -6,15 +6,15 @@
       "releases": "https://github.com/anddea/revanced-patches/releases"
     },
     "Reseam/patches@latest": {
-      "version": "1.26.0",
-      "asset": "patches-1.26.0.reseam",
+      "version": "1.26.1",
+      "asset": "patches-1.26.1.reseam",
       "releases": "https://github.com/Reseam/patches/releases"
     }
   },
   "cli": {
     "Reseam/reseam@latest": {
-      "version": "1.8.2",
-      "asset": "reseam-1.8.2-linux-x64",
+      "version": "1.8.3",
+      "asset": "reseam-1.8.3-linux-x64",
       "releases": "https://github.com/Reseam/reseam/releases"
     }
   }
